@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pocket Money Simulation – Grade 9</title>
+<style>
+  :root{--bg:#f4f7fb;--card:#fff;--ink:#172033;--muted:#5f6b7a;--accent:#2563eb;--good:#15803d;--bad:#b91c1c;--warn:#b45309;--soft:#e8f0ff;--purple:#7c3aed;--orange:#ea580c;}
+  *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}.wrap{max-width:1100px;margin:0 auto;padding:24px}.hero{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff;border-radius:24px;padding:28px;box-shadow:0 12px 30px #0002}.hero h1{margin:0;font-size:2.2rem}.hero p{margin:.4rem 0 0;font-size:1.1rem;opacity:.95}.grid{display:grid;gap:18px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:800px){.two,.three{grid-template-columns:1fr}.wrap{padding:14px}.hero h1{font-size:1.7rem}}.card{background:var(--card);border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 6px 20px #0001;border:1px solid #e5e7eb}.card h2{margin-top:0;font-size:1.55rem}.pill{display:inline-block;background:var(--soft);color:#1d4ed8;border-radius:999px;padding:4px 10px;font-weight:700;font-size:.85rem;margin:3px 4px 3px 0}.input,textarea,select{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:11px;font:inherit;background:#fff}textarea{min-height:90px}.btn{border:0;border-radius:14px;padding:12px 16px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;margin:4px}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#475569}.btn.good{background:var(--good)}.btn.purple{background:var(--purple)}.btn.orange{background:var(--orange)}.options{display:grid;gap:10px;margin-top:12px}.option{border:1px solid #cbd5e1;background:#fff;border-radius:14px;padding:12px;text-align:left;cursor:pointer;font:inherit}.option:hover{background:#f8fafc}.option.correct{border-color:var(--good);background:#dcfce7}.option.wrong{border-color:var(--bad);background:#fee2e2}.feedback{border-radius:14px;padding:13px;margin-top:12px;background:#f1f5f9}.feedback.good{background:#dcfce7;color:#14532d}.feedback.bad{background:#fee2e2;color:#7f1d1d}.small{color:var(--muted);font-size:.92rem}.wordcard{border-left:5px solid var(--accent);background:#f8fafc;border-radius:14px;padding:13px}.wordcard b{font-size:1.05rem}.progress{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#2563eb,#7c3aed);width:0%}.scenario{border:2px solid #e2e8f0;border-radius:18px;padding:18px;background:#fbfdff}.score{font-size:1.3rem;font-weight:800}.quote{border-left:5px solid #38bdf8;background:#f0f9ff;border-radius:10px;padding:14px;color:#0c4a6e}.checkrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #e2e8f0;border-radius:12px;margin:8px 0;background:#fff}.checkrow input{margin-top:5px}.speech{background:#fff7ed;border:1px solid #fed7aa;border-radius:16px;padding:14px}.hidden{display:none!important}.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.nav a{color:#fff;text-decoration:none;background:#334155;border-radius:999px;padding:7px 12px;font-size:.9rem}.resultBox{background:#f8fafc;border:1px solid #cbd5e1;border-radius:16px;padding:18px}.badge{font-weight:800}.goodText{color:var(--good)}.badText{color:var(--bad)}@media print{body{background:#fff}.hero,.noPrint,.nav,.interactiveOnly{display:none!important}.card{box-shadow:none;border:0;margin:0;page-break-inside:avoid}.wrap{padding:0}.printOnly{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>💶 Pocket Money Simulation</h1>
+    <p>Interactive English practice for Grade 9: vocabulary, reading, budgeting, discussion and reflection.</p>
+    <div class="nav noPrint">
+      <a href="#vocab">Vocabulary</a><a href="#reading">Reading</a><a href="#simulation">Simulation</a><a href="#phrases">Discussion phrases</a><a href="#discussion">Discussion</a><a href="#results">Results</a>
+    </div>
+  </section>
+
+  <section class="card" id="start">
+    <h2>👤 Start</h2>
+    <label>Your name</label>
+    <input class="input" id="studentName" placeholder="Type your name here" oninput="updateResults()" />
+    <p class="small">Work through the sections. You will get feedback after each task. At the end, download your results as a PDF.</p>
+  </section>
+
+  <section class="card" id="vocab">
+    <h2>📚 Vocabulary Bank</h2>
+    <p>Study these words before you start the quiz.</p>
+    <div class="grid two" id="vocabList"></div>
+  </section>
+
+  <section class="card interactiveOnly">
+    <h2>🧠 Vocabulary Quiz</h2>
+    <p class="small">The answer options are shuffled every time. Read carefully — the correct answer is not always in the same place.</p>
+    <div class="progress"><div class="bar" id="vocabBar"></div></div>
+    <p><span class="badge" id="vocabCounter"></span></p>
+    <div id="quizBox"></div>
+    <div id="quizFeedback"></div>
+    <button class="btn secondary hidden" id="nextVocabBtn" onclick="nextVocabQuestion()">Next question</button>
+  </section>
+
+  <section class="card" id="reading">
+    <h2>📖 Reading: Book p. 48</h2>
+    <p><b>Before you answer:</b> Read the article <i>“Solving the Pocket Money Problem”</i> in your book on page 48.</p>
+    <div class="quote">
+      The article discusses whether children should receive pocket money, whether they should do household chores in return, how regular payments can help with budgeting, and why saving habits are important.
+    </div>
+    <p class="small">Use the article to complete the tasks below. You do not have to copy the whole text; focus on the author’s main ideas.</p>
+
+    <h3>Task 1: Skimming</h3>
+    <div id="skimTask" class="interactiveOnly"></div>
+    <div id="skimFeedback"></div>
+
+    <h3>Task 2: The author’s opinions</h3>
+    <p>Select all statements that match the author’s opinion.</p>
+    <div id="opinionTask" class="interactiveOnly"></div>
+    <button class="btn" onclick="checkOpinions()">Check opinions</button>
+    <div id="opinionFeedback"></div>
+
+    <h3>Task 3: Process the information</h3>
+    <p>Write short answers in your own words.</p>
+    <label>1. Why does the author think regular weekly pocket money is useful?</label>
+    <textarea id="readingAnswer1" oninput="updateResults()" placeholder="Because ..."></textarea>
+    <label>2. What should children pay for themselves, according to the author?</label>
+    <textarea id="readingAnswer2" oninput="updateResults()" placeholder="They should pay for ..."></textarea>
+    <label>3. Do you agree that pocket money should not depend on household chores? Explain.</label>
+    <textarea id="readingAnswer3" oninput="updateResults()" placeholder="I agree / disagree because ..."></textarea>
+    <button class="btn good" onclick="giveReadingFeedback()">Get feedback on my answers</button>
+    <div id="readingFeedback"></div>
+  </section>
+
+  <section class="card" id="simulation">
+    <h2>🎮 Budget Simulation</h2>
+    <p>Make decisions. Your money management score changes after each choice.</p>
+    <div class="score">💰 Money management score: <span id="moneyScore">50</span></div>
+    <div id="scenarioBox" class="scenario interactiveOnly"></div>
+    <div id="scenarioFeedback"></div>
+    <button class="btn purple hidden" id="nextScenarioBtn" onclick="nextScenario()">Continue</button>
+  </section>
+
+
+  <section class="card" id="phrases">
+    <h2>💬 Discussion Phrases: Learn and Practise</h2>
+    <p>Use these phrases from the book before you start your group discussion. They help you start, continue and end a discussion politely.</p>
+
+    <div class="grid three">
+      <div class="speech"><b>1. Starting a discussion</b><br>
+        I agree with you.<br>
+        I don’t really agree.<br>
+        I’m not sure if I share your view.<br>
+        What do you think?</div>
+      <div class="speech"><b>2. Continuing a discussion</b><br>
+        Let me explain why ...<br>
+        I think ... because ...<br>
+        A good example is ...<br>
+        Sorry, but can I say something here?<br>
+        Sorry, but could I just finish what I was saying?</div>
+      <div class="speech"><b>3. Ending a discussion</b><br>
+        So we both agree that ...<br>
+        There’s one point we still need to discuss.<br>
+        To sum up, we decided ...<br>
+        I think we’ll have to agree to differ.</div>
+    </div>
+
+    <h3>Practice 1: Match the function</h3>
+    <p class="small">Choose what each phrase is mainly used for.</p>
+    <div id="phraseMatchTask" class="interactiveOnly"></div>
+    <button class="btn" onclick="checkPhraseMatch()">Check phrase matching</button>
+    <div id="phraseMatchFeedback"></div>
+
+    <h3>Practice 2: Complete the mini-discussion</h3>
+    <p class="small">Fill in suitable discussion phrases.</p>
+    <div class="grid two">
+      <div>
+        <label>Woman: I really don’t think you should eat me.</label>
+        <input class="input" id="phraseGap1" oninput="updateResults()" placeholder="Start by agreeing/disagreeing politely ...">
+      </div>
+      <div>
+        <label>Hen: I’m not sure if I share your view.</label>
+        <input class="input" id="phraseGap2" oninput="updateResults()" placeholder="Give a reason: I think ... because ...">
+      </div>
+      <div>
+        <label>Woman: Let me explain why it isn’t a good idea.</label>
+        <input class="input" id="phraseGap3" oninput="updateResults()" placeholder="Ask to interrupt politely ...">
+      </div>
+      <div>
+        <label>Hen: Go ahead, then.</label>
+        <input class="input" id="phraseGap4" oninput="updateResults()" placeholder="End with a conclusion ...">
+      </div>
+    </div>
+    <button class="btn good" onclick="checkPhraseGaps()">Check mini-discussion</button>
+    <div id="phraseGapFeedback"></div>
+  </section>
+
+  <section class="card" id="discussion">
+    <h2>🗣️ Discussion Practice</h2>
+    <p>Practise having a discussion and trying to reach agreement. Use at least <b>three phrases</b> from the phrase section above.</p>
+    <h3>Discussion topic</h3>
+    <p class="quote"><b>Kids should only get pocket money if they work around the house.</b></p>
+    <p>Partner A/B: You are <b>for</b> the topic. Partner C/D: You are <b>against</b> the topic.</p>
+    <label>Prepare two arguments for your role.</label>
+    <textarea id="discussionPrep" oninput="updateResults()" placeholder="Argument 1: ...&#10;Argument 2: ..."></textarea>
+    <label>After the discussion: What conclusion did your group reach?</label>
+    <textarea id="discussionConclusion" oninput="updateResults()" placeholder="To sum up, we decided ..."></textarea>
+    <button class="btn orange" onclick="discussionFeedback()">Get discussion feedback</button>
+    <div id="discussionFeedback"></div>
+  </section>
+
+  <section class="card" id="results">
+    <h2>✅ Results</h2>
+    <div class="resultBox" id="resultReport"></div>
+    <button class="btn good noPrint" onclick="downloadPDF()">📄 Download / Save results as PDF</button>
+    <p class="small noPrint">A print window will open. Choose “Save as PDF”.</p>
+  </section>
+</div>
+
+<script>
+const vocab = [
+  ['pocket money','money children get regularly from their parents','Taschengeld'],
+  ['to insist on something','to say firmly that something must happen','auf etwas bestehen'],
+  ['value','how useful or important something is','Wert'],
+  ['basic budgeting','simple planning of how to spend money','grundlegende Haushaltsplanung'],
+  ['regardless of','without being influenced by something','ohne Rücksicht auf'],
+  ['cash flow','money coming in and going out','Geldfluss'],
+  ['expenses','money you have to spend','Ausgaben'],
+  ['to run out of money','to have no money left','kein Geld mehr haben'],
+  ['to encourage','to support someone to do something','ermutigen'],
+  ['piggy bank','a container used by children to save coins','Sparschwein'],
+  ['to get in a saving habit','to learn to save money regularly','sich an das Sparen gewöhnen'],
+  ['to accumulate','to collect more and more over time','anhäufen']
+];
+
+const vocabQuestions = [
+  {q:'What does “expenses” mean?', a:'money you have to spend', wrong:['money you save every week','a container for coins','a rule made by parents']},
+  {q:'What is “basic budgeting”?', a:'simple planning of how to spend money', wrong:['buying things online','asking parents for more money','doing household chores']},
+  {q:'What does “to run out of money” mean?', a:'to have no money left', wrong:['to earn pocket money','to save money in a bank','to spend money carefully']},
+  {q:'What is a “piggy bank”?', a:'a container used by children to save coins', wrong:['a weekly budget plan','a household chore','a discussion rule']},
+  {q:'What does “to encourage” mean?', a:'to support someone to do something', wrong:['to stop someone doing something','to spend all your money','to forget a rule']},
+  {q:'What does “regardless of” mean?', a:'without being influenced by something', wrong:['because of something','after saving money','only with permission']},
+  {q:'What does “to accumulate” mean?', a:'to collect more and more over time', wrong:['to lose everything quickly','to pay for snacks','to disagree politely']},
+  {q:'What is “cash flow”?', a:'money coming in and going out', wrong:['a special birthday present','money hidden at home','a school discussion']}
+];
+
+const skimQuestion = {q:'What is the article mainly about?', a:'How parents can teach children to handle pocket money responsibly', wrong:['Why children should never receive pocket money','How to buy expensive presents for friends','Why parents should pay for everything']};
+
+const opinionStatements = [
+  {text:'All children should have small amounts of their own money from a young age.', correct:true},
+  {text:'Pocket money is useful because it teaches children about money and budgeting.', correct:true},
+  {text:'Children should only tidy their bedrooms if they get extra money.', correct:false},
+  {text:'A regular weekly amount helps children plan and save.', correct:true},
+  {text:'Parents should always buy everything their children want.', correct:false},
+  {text:'Parents can encourage children to save a percentage of their pocket money.', correct:true}
+];
+
+
+const phraseMatchItems = [
+  {phrase:'Let me explain why ...', function:'continuing'},
+  {phrase:'I’m not sure if I share your view.', function:'starting'},
+  {phrase:'A good example is ...', function:'continuing'},
+  {phrase:'Sorry, but could I just finish what I was saying?', function:'continuing'},
+  {phrase:'So we both agree that ...', function:'ending'},
+  {phrase:'To sum up, we decided ...', function:'ending'},
+  {phrase:'I think we’ll have to agree to differ.', function:'ending'},
+  {phrase:'I think ... because ...', function:'continuing'}
+];
+let phraseMatchScore = 0, phraseGapScore = 0;
+
+const scenarios = [
+ {title:'Week 1: The new game', text:'You get €8 pocket money. A game item costs €6, but you are saving for a €25 trip.', choices:[
+  ['Buy the item immediately',-10,'Impulse buying makes your saving goal harder to reach.'],
+  ['Wait one day and think again',15,'Good strategy. Waiting helps you avoid impulse spending.'],
+  ['Put €5 into savings and keep €3 for small expenses',20,'Excellent budgeting. You balanced saving and spending.']
+ ]},
+ {title:'Week 2: Household chores', text:'Your parents ask you to help clean the kitchen. They do not offer extra money.', choices:[
+  ['Refuse because there is no payment',-15,'The article suggests helping at home should be part of family life, not only a way to earn cash.'],
+  ['Help because you are part of the family',20,'Great. This matches the author’s view.'],
+  ['Help, but ask politely to discuss pocket money later',15,'Good communication. You separate family help from pocket money.']
+ ]},
+ {title:'Week 3: Snacks and savings', text:'You have €10. You want snacks for €4, but you also want to save money.', choices:[
+  ['Spend all €10 on snacks',-20,'You enjoyed yourself, but you ran out of money.'],
+  ['Spend €3 and save €7',20,'Strong choice. You controlled expenses and saved.'],
+  ['Ask your parents to buy the snacks instead',-5,'Careful: parents may override their own rules and you may not learn budgeting.']
+ ]},
+ {title:'Week 4: Saving habit', text:'You decide what to do with this week’s pocket money.', choices:[
+  ['Save a fixed percentage every week',25,'Excellent. A regular saving habit helps money accumulate over time.'],
+  ['Save only if something is left',5,'This may work sometimes, but a clear rule is more reliable.'],
+  ['Do not save anything',-10,'Without saving, bigger goals become difficult.']
+ ]}
+];
+
+let quizOrder = shuffle([...vocabQuestions]);
+let vocabIndex = 0, vocabScore = 0, moneyScore = 50, scenarioIndex = 0, scenarioAnswered = false;
+let skimDone = false, skimCorrect = false, opinionScore = 0;
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+function el(id){return document.getElementById(id)}
+function escapeHTML(s){return String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+
+function buildVocab(){
+  el('vocabList').innerHTML = vocab.map(v=>`<div class="wordcard"><b>${v[0]}</b><br>${v[1]}<br><span class="small">German: ${v[2]}</span></div>`).join('');
+}
+function showVocabQuestion(){
+  const item = quizOrder[vocabIndex];
+  const options = shuffle([item.a, ...item.wrong]);
+  el('vocabCounter').textContent = `Question ${vocabIndex+1} of ${quizOrder.length}`;
+  el('vocabBar').style.width = `${(vocabIndex)/quizOrder.length*100}%`;
+  el('quizFeedback').innerHTML = '';
+  el('nextVocabBtn').classList.add('hidden');
+  el('quizBox').innerHTML = `<h3>${item.q}</h3><div class="options">${options.map(o=>`<button class="option" onclick="answerVocab(this,'${escapeHTML(o)}')">${o}</button>`).join('')}</div>`;
+}
+function answerVocab(btn, answer){
+  const item = quizOrder[vocabIndex];
+  document.querySelectorAll('#quizBox .option').forEach(b=>{b.disabled=true;if(b.textContent===item.a)b.classList.add('correct');});
+  if(answer===item.a){vocabScore++; btn.classList.add('correct'); el('quizFeedback').innerHTML='<div class="feedback good">✅ Correct. Well done!</div>'}
+  else{btn.classList.add('wrong'); el('quizFeedback').innerHTML=`<div class="feedback bad">❌ Not quite. Correct answer: <b>${item.a}</b></div>`}
+  el('nextVocabBtn').classList.remove('hidden'); updateResults();
+}
+function nextVocabQuestion(){
+  if(vocabIndex < quizOrder.length-1){vocabIndex++;showVocabQuestion();}
+  else{el('vocabBar').style.width='100%';el('quizBox').innerHTML=`<h3>Vocabulary quiz completed!</h3><p>Your score: <b>${vocabScore}/${quizOrder.length}</b></p>`;el('quizFeedback').innerHTML='';el('nextVocabBtn').classList.add('hidden');updateResults();}
+}
+
+function buildSkim(){
+ const options = shuffle([skimQuestion.a,...skimQuestion.wrong]);
+ el('skimTask').innerHTML = `<div class="options">${options.map(o=>`<button class="option" onclick="answerSkim(this,'${escapeHTML(o)}')">${o}</button>`).join('')}</div>`;
+}
+function answerSkim(btn, answer){
+ skimDone=true; skimCorrect = answer===skimQuestion.a;
+ document.querySelectorAll('#skimTask .option').forEach(b=>{b.disabled=true;if(b.textContent===skimQuestion.a)b.classList.add('correct');});
+ if(skimCorrect){btn.classList.add('correct');el('skimFeedback').innerHTML='<div class="feedback good">✅ Correct. The article gives advice about pocket money and budgeting.</div>'}
+ else{btn.classList.add('wrong');el('skimFeedback').innerHTML='<div class="feedback bad">❌ Read the headline and first lines again. The article is about handling pocket money responsibly.</div>'}
+ updateResults();
+}
+function buildOpinions(){
+ el('opinionTask').innerHTML = opinionStatements.map((s,i)=>`<label class="checkrow"><input type="checkbox" id="op${i}"> <span>${s.text}</span></label>`).join('');
+}
+function checkOpinions(){
+ let correct=0;
+ opinionStatements.forEach((s,i)=>{const checked=el('op'+i).checked;if(checked===s.correct) correct++;});
+ opinionScore=correct;
+ const total=opinionStatements.length;
+ const msg = correct===total ? '✅ Excellent. You identified all the author’s main opinions.' : `You got ${correct}/${total}. Tip: The author supports regular pocket money, family help without payment, and saving habits.`;
+ el('opinionFeedback').innerHTML=`<div class="feedback ${correct===total?'good':'bad'}">${msg}</div>`;updateResults();
+}
+function giveReadingFeedback(){
+ const a1=el('readingAnswer1').value.trim();
+ const a2=el('readingAnswer2').value.trim();
+ const a3=el('readingAnswer3').value.trim();
+ const t1=a1.toLowerCase(), t2=a2.toLowerCase(), t3=a3.toLowerCase();
+ function hasAny(text, words){ return words.some(w => text.includes(w)); }
+
+ let feedback=[];
+ let score=0;
+
+ const a1HasRegular = hasAny(t1,['regular','weekly','every week','fixed amount','same amount']);
+ const a1HasBudget = hasAny(t1,['budget','plan','planning','expenses','cash flow','balance','run out']);
+ const a1HasSave = hasAny(t1,['save','saving','savings','habit','accumulate']);
+ if(a1.length<15){
+   feedback.push('❌ <b>Answer 1:</b> This answer is too short. Mention that regular weekly pocket money helps children learn budgeting and saving.');
+ } else if(a1HasRegular && (a1HasBudget || a1HasSave)){
+   score++;
+   feedback.push('✅ <b>Answer 1:</b> Good. You understood that a regular weekly amount helps children plan their money, deal with expenses and/or save.');
+ } else {
+   feedback.push('⚠️ <b>Answer 1:</b> Partly right, but be more precise. The key idea is not just “children get money”; it is that a regular weekly amount teaches budgeting, saving and avoiding running out of money.');
+ }
+
+ const a2HasOwn = hasAny(t2,['own','themselves','their money','pocket money','pay for']);
+ const a2HasExtras = hasAny(t2,['want','wants','extras','snacks','sweets','games','toys','magazines','cinema','hobbies','personal','small things','things they want']);
+ const a2AvoidsParentsPayAll = hasAny(t2,['not parents','parents should not','not everything','not buy everything','everything they want']);
+ if(a2.length<12){
+   feedback.push('❌ <b>Answer 2:</b> This answer is too short. Say what kinds of things children should pay for themselves.');
+ } else if((a2HasOwn && a2HasExtras) || a2AvoidsParentsPayAll){
+   score++;
+   feedback.push('✅ <b>Answer 2:</b> Good. The author’s point is that children should use their own pocket money for small personal wants or extras, so parents do not simply pay for everything.');
+ } else {
+   feedback.push('⚠️ <b>Answer 2:</b> Not specific enough. The expected answer is: children should pay for small personal expenses or things they want themselves, not for basic needs.');
+ }
+
+ const a3HasOpinion = hasAny(t3,['i agree','i disagree','in my opinion','i think','my view']);
+ const a3MentionsChores = hasAny(t3,['chores','housework','household','help at home','clean','family','part of the family']);
+ const a3MentionsReason = hasAny(t3,['because','as','since','reason','for example']);
+ const a3MatchesAuthor = hasAny(t3,['should not depend','not depend','without payment','not only for money','part of family','family life','helping at home']);
+ if(a3.length<20){
+   feedback.push('❌ <b>Answer 3:</b> This answer needs a clear opinion and a reason. Use “I agree/disagree because …”.');
+ } else if(a3HasOpinion && a3MentionsReason && a3MentionsChores){
+   score++;
+   if(a3MatchesAuthor){
+     feedback.push('✅ <b>Answer 3:</b> Strong answer. You give your opinion and connect it to the author’s idea that household chores should not be the only reason for getting pocket money.');
+   } else {
+     feedback.push('✅ <b>Answer 3:</b> Good personal opinion with a reason. Note: the author’s view is that pocket money should not depend on chores because helping at home is part of family life.');
+   }
+ } else {
+   feedback.push('⚠️ <b>Answer 3:</b> You need to connect your opinion more clearly to household chores. A full answer should say whether you agree and explain why chores should or should not decide pocket money.');
+ }
+
+ const overall = score===3
+   ? '<div class="feedback good"><b>Overall: 3/3.</b> Excellent. Your answers show that you understood the main ideas from the text.</div>'
+   : score===2
+     ? '<div class="feedback"><b>Overall: 2/3.</b> Good start. Improve the answer marked with ⚠️ or ❌ by using the key idea given.</div>'
+     : '<div class="feedback bad"><b>Overall: '+score+'/3.</b> Please revise your answers using the specific feedback below.</div>';
+ el('readingFeedback').innerHTML = overall + '<div class="feedback">' + feedback.join('<br><br>') + '</div>';
+ updateResults();
+}
+
+
+function buildPhraseMatch(){
+ const shuffled = shuffle([...phraseMatchItems]);
+ el('phraseMatchTask').innerHTML = shuffled.map((item,i)=>`
+   <div class="checkrow">
+     <div style="flex:1"><b>${item.phrase}</b></div>
+     <select id="pm${i}" data-answer="${item.function}" onchange="updateResults()">
+       <option value="">Choose ...</option>
+       <option value="starting">starting a discussion</option>
+       <option value="continuing">continuing a discussion</option>
+       <option value="ending">ending a discussion</option>
+     </select>
+   </div>`).join('');
+}
+function checkPhraseMatch(){
+ let selects = [...document.querySelectorAll('#phraseMatchTask select')];
+ let correct = 0;
+ selects.forEach(sel=>{ if(sel.value===sel.dataset.answer) correct++; });
+ phraseMatchScore = correct;
+ const total = selects.length;
+ el('phraseMatchFeedback').innerHTML = `<div class="feedback ${correct===total?'good':'bad'}">${correct===total?'✅ Excellent phrase work.':`You got ${correct}/${total}. Tip: Phrases for conclusions usually include “agree”, “sum up”, “decided” or “agree to differ”.`}</div>`;
+ updateResults();
+}
+function checkPhraseGaps(){
+ const answers = [el('phraseGap1').value, el('phraseGap2').value, el('phraseGap3').value, el('phraseGap4').value].map(x=>x.toLowerCase());
+ let score = 0;
+ if(/agree|view|think|opinion|sure/.test(answers[0])) score++;
+ if(/because|example|explain|why/.test(answers[1])) score++;
+ if(/sorry|say something|finish|interrupt/.test(answers[2])) score++;
+ if(/agree|sum up|decided|conclusion|differ/.test(answers[3])) score++;
+ phraseGapScore = score;
+ const tips = [];
+ if(score < 4) tips.push('Use phrases from the box: “I think ... because ...”, “Sorry, but can I say something here?”, “To sum up, we decided ...”.');
+ el('phraseGapFeedback').innerHTML = `<div class="feedback ${score>=3?'good':'bad'}">${score>=3?'✅ Good. Your mini-discussion uses useful discussion language.':`You got ${score}/4. ${tips.join(' ')}`}</div>`;
+ updateResults();
+}
+
+function showScenario(){
+ scenarioAnswered=false;
+ const s=scenarios[scenarioIndex];
+ el('scenarioBox').innerHTML=`<h3>${s.title}</h3><p>${s.text}</p><div class="options">${s.choices.map((c,i)=>`<button class="option" onclick="chooseScenario(${i})">${c[0]}</button>`).join('')}</div>`;
+ el('scenarioFeedback').innerHTML=''; el('nextScenarioBtn').classList.add('hidden'); el('moneyScore').textContent=moneyScore;
+}
+function chooseScenario(i){
+ if(scenarioAnswered) return; scenarioAnswered=true;
+ const c=scenarios[scenarioIndex].choices[i]; moneyScore+=c[1]; el('moneyScore').textContent=moneyScore;
+ document.querySelectorAll('#scenarioBox .option').forEach(b=>b.disabled=true);
+ el('scenarioFeedback').innerHTML=`<div class="feedback ${c[1]>=0?'good':'bad'}"><b>${c[1]>=0?'+':''}${c[1]} points:</b> ${c[2]}</div>`;
+ el('nextScenarioBtn').classList.remove('hidden'); updateResults();
+}
+function nextScenario(){
+ if(scenarioIndex<scenarios.length-1){scenarioIndex++; showScenario();}
+ else{el('scenarioBox').innerHTML='<h3>Simulation completed 🎉</h3><p>You can now finish the discussion and download your results.</p>';el('nextScenarioBtn').classList.add('hidden');}
+ updateResults();
+}
+function discussionFeedback(){
+ const prep=el('discussionPrep').value.trim(); const concl=el('discussionConclusion').value.trim();
+ let tips=[]; if(prep.length<50) tips.push('Prepare two fuller arguments. Use because, for example, and in my opinion.');
+ const combined=(prep+' '+concl).toLowerCase();
+ const phraseHits=['because','for example','agree','to sum up','in my opinion','share your view','agree to differ'].filter(p=>combined.includes(p)).length;
+ if(phraseHits<3) tips.push('Use at least three discussion phrases from the phrase section.');
+ if(concl.length<30) tips.push('Write a clearer conclusion using: “So we both agree that …” or “To sum up, we decided …”.');
+ if(!tips.length) el('discussionFeedback').innerHTML='<div class="feedback good">✅ Good preparation. You used the discussion structure well.</div>';
+ else el('discussionFeedback').innerHTML='<div class="feedback bad">' + tips.join('<br>') + '</div>';
+ updateResults();
+}
+function updateResults(){
+ const name=escapeHTML(el('studentName')?.value || 'Anonymous');
+ const r1=escapeHTML(el('readingAnswer1')?.value || ''); const r2=escapeHTML(el('readingAnswer2')?.value || ''); const r3=escapeHTML(el('readingAnswer3')?.value || '');
+ const prep=escapeHTML(el('discussionPrep')?.value || ''); const concl=escapeHTML(el('discussionConclusion')?.value || '');
+ let level = moneyScore>=90?'Excellent budgeting skills': moneyScore>=65?'Good budgeting skills': 'More budgeting practice needed';
+ el('resultReport').innerHTML=`
+   <h3>Pocket Money Simulation Report</h3>
+   <p><b>Student:</b> ${name}</p>
+   <p><b>Vocabulary score:</b> ${vocabScore}/${quizOrder.length}</p>
+   <p><b>Skimming task:</b> ${skimDone ? (skimCorrect ? 'correct' : 'needs revision') : 'not completed'}</p>
+   <p><b>Author’s opinions:</b> ${opinionScore}/${opinionStatements.length}</p>
+   <p><b>Discussion phrases:</b> matching ${phraseMatchScore}/${phraseMatchItems.length}, mini-discussion ${phraseGapScore}/4</p>
+   <p><b>Money management score:</b> ${moneyScore} – <span class="${moneyScore>=65?'goodText':'badText'}">${level}</span></p>
+   <h4>Reading answers</h4>
+   <p><b>1.</b> ${r1 || '<span class="small">No answer yet.</span>'}</p>
+   <p><b>2.</b> ${r2 || '<span class="small">No answer yet.</span>'}</p>
+   <p><b>3.</b> ${r3 || '<span class="small">No answer yet.</span>'}</p>
+   <h4>Discussion preparation</h4>
+   <p>${prep.replace(/\n/g,'<br>') || '<span class="small">No preparation yet.</span>'}</p>
+   <h4>Group conclusion</h4>
+   <p>${concl.replace(/\n/g,'<br>') || '<span class="small">No conclusion yet.</span>'}</p>`;
+}
+function downloadPDF(){updateResults(); window.print();}
+
+buildVocab(); showVocabQuestion(); buildSkim(); buildOpinions(); buildPhraseMatch(); showScenario(); updateResults();
+</script>
+</body>
+</html>
